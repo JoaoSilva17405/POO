@@ -5,6 +5,8 @@
 
 #include "User.h"
 
+using namespace std;
+
 /**
  * @brief Perfil Admin: adiciona, remove, lista, corre a simulação e faz manutenção (tudo).
  */
@@ -16,13 +18,13 @@ public:
      * @param _id Identificador.
      * @param _nome Nome.
      */
-    Admin(int _id, const std::string &_nome);
+    Admin(int _id, const string &_nome);
 
     /** @brief Destrutor. */
     virtual ~Admin();
 
     /** @brief Perfil, para as listagens: "ADMIN". */
-    virtual std::string QuemEs() const { return "ADMIN"; }
+    virtual string QuemEs() const { return "ADMIN"; }
 
     /**
      * @brief Pode todas as ações.

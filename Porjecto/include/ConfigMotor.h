@@ -6,6 +6,8 @@
 
 #include "Enumerados.h"
 
+using namespace std;
+
 class ElementoXML;
 
 /**
@@ -17,7 +19,7 @@ class ElementoXML;
 class ConfigMotor
 {
     /** @brief Tag do tipo de motor a que se aplica (por exemplo, "MCOMBUSTAO"). */
-    std::string TIPO;
+    string TIPO;
     /** @brief Início da zona VERDE. */
     double VERDE_MIN;
     /** @brief Fim da zona VERDE. */
@@ -41,7 +43,7 @@ public:
      * quando o XML não define o tipo.
      * @param _tipo Tag do tipo de motor.
      */
-    explicit ConfigMotor(const std::string &_tipo);
+    explicit ConfigMotor(const string &_tipo);
 
     /**
      * @brief Lê a configuração de um elemento como `<MCOMBUSTAO>` das definições.
@@ -52,7 +54,7 @@ public:
     void LerXML(const ElementoXML &elemento);
 
     /** @brief Tag do tipo de motor (usada pela Fábrica para encontrar a configuração). */
-    const std::string &GetTipo() const { return TIPO; }
+    const string &GetTipo() const { return TIPO; }
 
     /**
      * @brief Classifica uma temperatura numa cor.
@@ -79,7 +81,7 @@ public:
      * @brief Escreve a configuração (uma linha) para o ecrã ou para um ficheiro.
      * @param f Destino da escrita.
      */
-    void Escreve(std::ostream &f) const;
+    void Escreve(ostream &f) const;
 
     /**
      * @brief Escreve a configuração em XML, como na secção `<DEFINICOES>` (por exemplo, `<MCOMBUSTAO>`).
@@ -88,7 +90,7 @@ public:
      * novo. Chamado pela Fábrica ao gravar o XML do simulador.
      * @param f Destino da escrita.
      */
-    void EscreveXML(std::ostream &f) const;
+    void EscreveXML(ostream &f) const;
 };
 
 #endif // CONFIGMOTOR_H

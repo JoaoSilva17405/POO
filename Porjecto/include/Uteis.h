@@ -3,6 +3,8 @@
 
 #include <string>
 
+using namespace std;
+
 /**
  * @brief Classe utilitária só com métodos estáticos (como o Uteis da Ficha 5).
  *
@@ -60,25 +62,25 @@ public:
      * @brief Mostra uma mensagem e lê um inteiro, repetindo até o valor ser válido.
      * @param mensagem Texto a mostrar ao utilizador.
      */
-    static int LerInteiro(const std::string &mensagem);
+    static int LerInteiro(const string &mensagem);
 
     /**
      * @brief Mostra uma mensagem e lê uma linha de texto (já sem espaços nas pontas).
      * @param mensagem Texto a mostrar ao utilizador.
      */
-    static std::string LerTexto(const std::string &mensagem);
+    static string LerTexto(const string &mensagem);
 
     /** @brief Devolve o texto sem espaços, tabs e mudanças de linha no início e no fim. */
-    static std::string Trim(const std::string &texto);
+    static string Trim(const string &texto);
 
     /** @brief Devolve o texto em maiúsculas (só letras sem acento). */
-    static std::string Maiusculas(const std::string &texto);
+    static string Maiusculas(const string &texto);
 
     /**
      * @brief Troca os caracteres especiais de XML/HTML (`& < > " '`) pelas entidades.
      * @param texto Texto a escrever dentro de um ficheiro XML ou HTML.
      */
-    static std::string Escapar_XML(const std::string &texto);
+    static string Escapar_XML(const string &texto);
 
     /**
      * @brief Substitui um ficheiro por outro de uma só vez (o temporário passa a definitivo).
@@ -91,14 +93,14 @@ public:
      * @param definitivo Ficheiro a substituir (é criado se não existir).
      * @return Verdadeiro se a troca foi feita.
      */
-    static bool Substituir_Ficheiro(const std::string &temporario, const std::string &definitivo);
+    static bool Substituir_Ficheiro(const string &temporario, const string &definitivo);
 
     /**
      * @brief Abre um vídeo com o leitor predefinido do Windows (sem esperar que acabe).
      * @param ficheiro Caminho do vídeo.
      * @return Falso se os vídeos estiverem desligados ou o nome for vazio.
      */
-    static bool Abrir_Video(const std::string &ficheiro);
+    static bool Abrir_Video(const string &ficheiro);
 
     /**
      * @brief Liga ou desliga a abertura de vídeos.

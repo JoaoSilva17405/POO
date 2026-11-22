@@ -3,6 +3,8 @@
 
 #include "Motor.h"
 
+using namespace std;
+
 /**
  * @brief Motor elétrico (tag XML `MELETRICO`).
  *
@@ -24,7 +26,7 @@ public:
     virtual ~MEletrico();
 
     /** @brief Tag XML deste tipo: o nome do tipo só existe aqui. */
-    virtual std::string QuemEs() const { return "MELETRICO"; }
+    virtual string QuemEs() const { return "MELETRICO"; }
 
     /** @brief Cópia nova deste motor (o chamador fica dono). */
     virtual Motor *Clone() const;

@@ -4,6 +4,7 @@
 #include "ElementoXML.h"
 #include "Motor.h"
 #include "Posicao.h"
+#include "Sensor.h"
 #include "User.h"
 #include "Uteis.h"
 
@@ -44,7 +45,12 @@ void Fabrica::Repor_Definicoes()
 
 void Fabrica::Limpar()
 {
-    // Primeiro os motores e só depois as configurações, porque os motores apontam para elas.
+    // Os alarmes pendentes só apontam para sensores da LS: esvazia-se antes de os libertar.
+    LS_Alarmes.clear();
+    for (list<Sensor *>::iterator it = LS.begin(); it != LS.end(); ++it)
+        delete *it;
+    LS.clear();
+    // Depois os motores e só depois as configurações, porque os motores apontam para elas.
     for (list<Motor *>::iterator it = LM.begin(); it != LM.end(); ++it)
         delete *it;
     LM.clear();
@@ -77,6 +83,7 @@ bool Fabrica::Load(const string &ficheiro)
     // que o Add atribui a cada motor. A ordem das secções no ficheiro não interessa.
     Ler_Definicoes(raiz.Filho("DEFINICOES"));
     Ler_Motores(raiz.Filho("MOTORES"));
+    Ler_Sensores(raiz.Filho("SENSORES"));
 
     // Fase 4: o Load põe o relógio no dia 1, à hora de abertura, mas o evento de abertura
     // só volta a acontecer no dia seguinte. Sem isto, os motores sem estado gravado
@@ -151,6 +158,30 @@ void Fabrica::Ler_Motores(const ElementoXML &motores)
     }
 }
 
+void Fabrica::Ler_Sensores(const ElementoXML &sensores)
+{
+    list<ElementoXML> filhos = sensores.Filhos();
+    for (list<ElementoXML>::iterator it = filhos.begin(); it != filhos.end(); ++it)
+    {
+        // Como nos motores: o Catálogo cria o sensor certo, a Fábrica não conhece os tipos.
+        Sensor *s = CATALOGO.CriarSensor(it->Nome());
+        if (!s)
+        {
+            Avisar("Tipo de sensor desconhecido ignorado: " + it->Nome());
+            continue;
+        }
+        s->LerXML(*it);
+        if (!Adicionar_Sensor(s))
+        {
+            ostringstream msg;
+            msg << s->QuemEs() << " " << s->GetID()
+                << " rejeitado (ID repetido ou posicao fora da fabrica).";
+            Avisar(msg.str());
+            delete s; // rejeitado: ninguém ficou com ele, por isso é libertado já
+        }
+    }
+}
+
 ConfigMotor *Fabrica::Obter_Config(const string &tipo)
 {
     for (list<ConfigMotor *>::iterator it = LC.begin(); it != LC.end(); ++it)
@@ -173,6 +204,18 @@ Motor *Fabrica::Pertence_Motor(int id) const
     return nullptr;
 }
 
+Dispositivo *Fabrica::Pertence(int id) const
+{
+    // Reutiliza a pesquisa dos motores e só depois procura nos sensores.
+    Motor *m = Pertence_Motor(id);
+    if (m)
+        return m;
+    for (list<Sensor *>::const_iterator it = LS.begin(); it != LS.end(); ++it)
+        if ((*it)->GetID() == id)
+            return *it;
+    return nullptr;
+}
+
 bool Fabrica::Dentro_Fabrica(const Posicao &p) const
 {
     return p.GetX() >= 0 && p.GetX() <= LARGURA && p.GetY() >= 0 && p.GetY() <= ALTURA;
@@ -182,7 +225,8 @@ bool Fabrica::Add(Motor *m)
 {
     if (!m)
         return false;
-    if (Pertence_Motor(m->GetID()) != nullptr)
+    // O ID tem de ser único em toda a fábrica (motores e sensores).
+    if (Pertence(m->GetID()) != nullptr)
         return false;
     if (!Dentro_Fabrica(m->GetPosicao()))
         return false;
@@ -191,6 +235,20 @@ bool Fabrica::Add(Motor *m)
     // Ligação nos dois sentidos, como o Atribuir_Aquario do Add da Ficha 5.
     m->Atribuir_Fabrica(this);
     m->Atribuir_Config(Obter_Config(m->QuemEs()));
+    return true;
+}
+
+bool Fabrica::Adicionar_Sensor(Sensor *s)
+{
+    if (!s)
+        return false;
+    if (Pertence(s->GetID()) != nullptr)
+        return false;
+    if (!Dentro_Fabrica(s->GetPosicao()))
+        return false;
+
+    LS.push_back(s);
+    s->Atribuir_Fabrica(this); // ligação nos dois sentidos, como no Add(Motor*)
     return true;
 }
 
@@ -220,6 +278,16 @@ void Fabrica::Listar(ostream &f)
     if (LM.empty())
         f << "  (nenhum)" << endl;
     for (list<Motor *>::iterator it = LM.begin(); it != LM.end(); ++it)
+    {
+        f << "  ";
+        (*it)->Escreve(f);
+    }
+
+    f << "Sensores (" << LS.size() << "):" << endl;
+    if (LS.empty())
+        f << "  (nenhum)" << endl;
+    // Cada sensor escreve-se a si próprio, como os motores.
+    for (list<Sensor *>::iterator it = LS.begin(); it != LS.end(); ++it)
     {
         f << "  ";
         (*it)->Escreve(f);
@@ -276,7 +344,16 @@ void Fabrica::Ciclo()
         for (list<Motor *>::iterator it = LM.begin(); it != LM.end(); ++it)
             (*it)->Ciclo();
 
-    // Depois de todos os motores viverem o ciclo, o simulador gráfico recebe o estado novo.
+    // 3. Os sensores leem sempre, também com a fábrica fechada (o fumo ou um míssil não
+    //    esperam pela abertura). Quem entra em alarme só se regista em LS_Alarmes.
+    for (list<Sensor *>::iterator it = LS.begin(); it != LS.end(); ++it)
+        (*it)->Ciclo();
+
+    // 4. Só agora, fora dos ciclos acima, se tratam os alarmes (o RemoverParaAssar da
+    //    Ficha 5): uma reação pode parar motores sem estragar nenhuma iteração.
+    Processar_Alarmes();
+
+    // Depois de todos os dispositivos viverem o ciclo, o simulador gráfico recebe o estado novo.
     if (!Gravar_XML(FICHEIRO_SIMULADOR))
         Avisar("Nao foi possivel gravar o XML do simulador (" + FICHEIRO_SIMULADOR + ").");
 
@@ -302,6 +379,29 @@ void Fabrica::Reagir_Relogio(EVENTO_RELOGIO evento)
         }
         Notificar_Gestor("Abertura da fabrica: novo dia de trabalho, motores a arrancar.");
     }
+}
+
+bool Fabrica::Mais_Prioritario(const Sensor *a, const Sensor *b)
+{
+    return a->Prioridade() > b->Prioridade();
+}
+
+void Fabrica::Processar_Alarmes()
+{
+    // O sort da list é estável: com a mesma prioridade, fica a ordem de registo.
+    LS_Alarmes.sort(Mais_Prioritario);
+    // A Fábrica não sabe que tipo de sensor é: pede a cada um que reaja (polimorfismo).
+    for (list<Sensor *>::iterator it = LS_Alarmes.begin(); it != LS_Alarmes.end(); ++it)
+        (*it)->Reagir(this);
+    LS_Alarmes.clear();
+}
+
+bool Fabrica::Registar_Alarme(Sensor *s)
+{
+    if (!s)
+        return false;
+    LS_Alarmes.push_back(s);
+    return true;
 }
 
 string Fabrica::Marca_Tempo() const
@@ -353,8 +453,9 @@ void Fabrica::Escreve_XML(ostream &f) const
         (*it)->EscreveXML(f);
     f << "\t</MOTORES>" << endl;
 
-    // Os sensores chegam numa fase seguinte; a secção já existe para o formato estar completo.
     f << "\t<SENSORES>" << endl;
+    for (list<Sensor *>::const_iterator it = LS.begin(); it != LS.end(); ++it)
+        (*it)->EscreveXML(f);
     f << "\t</SENSORES>" << endl;
 
     f << "</DADOS>" << endl;

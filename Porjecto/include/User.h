@@ -5,6 +5,8 @@
 
 #include "Enumerados.h"
 
+using namespace std;
+
 /**
  * @brief Utilizador da fábrica (ID, NOME), como no enunciado.
  *
@@ -20,7 +22,7 @@ class User
     /** @brief Identificador do utilizador. */
     int ID;
     /** @brief Nome do utilizador. */
-    std::string NOME;
+    string NOME;
 
 public:
     /**
@@ -28,7 +30,7 @@ public:
      * @param _id Identificador.
      * @param _nome Nome.
      */
-    User(int _id, const std::string &_nome);
+    User(int _id, const string &_nome);
 
     /** @brief Destrutor virtual: a Fábrica liberta o utilizador pela classe base. */
     virtual ~User();
@@ -37,10 +39,10 @@ public:
     int GetID() const { return ID; }
 
     /** @brief Nome do utilizador (usado pela Fábrica nas listagens). */
-    const std::string &GetNome() const { return NOME; }
+    const string &GetNome() const { return NOME; }
 
     /** @brief Perfil do utilizador, para as listagens. */
-    virtual std::string QuemEs() const { return "USER"; }
+    virtual string QuemEs() const { return "USER"; }
 
     /**
      * @brief Diz se este utilizador pode fazer uma ação (tabela de permissões do enunciado).

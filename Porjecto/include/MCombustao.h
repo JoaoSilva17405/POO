@@ -3,6 +3,8 @@
 
 #include "Motor.h"
 
+using namespace std;
+
 /**
  * @brief Motor de combustão (tag XML `MCOMBUSTAO`).
  *
@@ -23,7 +25,7 @@ public:
     virtual ~MCombustao();
 
     /** @brief Tag XML deste tipo: o nome do tipo só existe aqui. */
-    virtual std::string QuemEs() const { return "MCOMBUSTAO"; }
+    virtual string QuemEs() const { return "MCOMBUSTAO"; }
 
     /** @brief Cópia nova deste motor (o chamador fica dono). */
     virtual Motor *Clone() const;

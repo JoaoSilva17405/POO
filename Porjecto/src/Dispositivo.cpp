@@ -127,6 +127,13 @@ bool Dispositivo::Avisar_Sobreaquecimento(Motor *m)
     return Ptr_Fabrica->Aviso_Sobreaquecimento(m);
 }
 
+bool Dispositivo::Avisar_Alarme(Sensor *s)
+{
+    if (!Ptr_Fabrica)
+        return false;
+    return Ptr_Fabrica->Registar_Alarme(s);
+}
+
 void Dispositivo::Avisar_Avaria()
 {
     if (Ptr_Fabrica)

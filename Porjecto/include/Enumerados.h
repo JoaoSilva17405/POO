@@ -3,6 +3,8 @@
 
 #include <string>
 
+using namespace std;
+
 /**
  * @file Enumerados.h
  * @brief Enumerados do projeto e o único sítio onde são convertidos de e para texto.
@@ -51,27 +53,27 @@ class Conversoes
 {
 public:
     /** @brief Texto de um estado (por exemplo, "RUN"). */
-    static std::string Texto(ESTADO_MOTOR estado);
+    static string Texto(ESTADO_MOTOR estado);
 
     /** @brief Texto de uma cor (por exemplo, "AMARELO"). */
-    static std::string Texto(COR_TEMP cor);
+    static string Texto(COR_TEMP cor);
 
     /** @brief Texto de uma ação (por exemplo, "MANUTENCAO"). */
-    static std::string Texto(ACAO acao);
+    static string Texto(ACAO acao);
 
     /**
      * @brief Converte texto num estado, ignorando maiúsculas/minúsculas e espaços.
      * @param texto Texto lido (por exemplo, do XML).
      * @param omissao Valor devolvido se o texto não for reconhecido.
      */
-    static ESTADO_MOTOR Para_Estado(const std::string &texto, ESTADO_MOTOR omissao);
+    static ESTADO_MOTOR Para_Estado(const string &texto, ESTADO_MOTOR omissao);
 
     /**
      * @brief Converte texto numa cor, ignorando maiúsculas/minúsculas e espaços.
      * @param texto Texto lido.
      * @param omissao Valor devolvido se o texto não for reconhecido.
      */
-    static COR_TEMP Para_Cor(const std::string &texto, COR_TEMP omissao);
+    static COR_TEMP Para_Cor(const string &texto, COR_TEMP omissao);
 };
 
 #endif // ENUMERADOS_H_INCLUDED

@@ -9,9 +9,12 @@
 #include "Enumerados.h"
 #include "Relogio.h"
 
+using namespace std;
+
 class User;
 class Dispositivo;
 class Motor;
+class Sensor;
 class ConfigMotor;
 class ElementoXML;
 class Posicao;
@@ -19,7 +22,7 @@ class Posicao;
 /**
  * @brief A fábrica: dona de tudo, carrega a configuração e trata os pedidos (o "Aquário" da Ficha 5).
  *
- * É dona dos motores, das configurações de cada tipo de motor e do utilizador atual, e
+ * É dona dos motores, dos sensores, das configurações de cada tipo de motor e do utilizador atual, e
  * tem um Catálogo de tipos e um Relógio por valor. Não conhece nenhum tipo concreto de
  * dispositivo: cria-os através do Catálogo e trata-os pela classe base.
  *
@@ -29,15 +32,19 @@ class Posicao;
  * **Interface pública:** só os métodos que o enunciado atribui à Fábrica (com o mesmo
  * nome e assinatura), mais o `Run` e os métodos de colaboração aprovados pelo docente.
  * Nesta fase existem o construtor, `Load`, `Add(Motor*)`, `Listar`, o `Run` e os métodos
- * de colaboração `Ciclo`, `Notificar_Gestor`, `Aviso_Aquecimento`,
+ * de colaboração `Ciclo`, `Notificar_Gestor`, `Registar_Alarme`, `Aviso_Aquecimento`,
  * `Aviso_Sobreaquecimento` e `Aviso_Avaria`. Tudo o resto é privado.
  *
- * Não é copiável: copiar a fábrica faria dois donos dos mesmos motores.
+ * Os alarmes dos sensores seguem o padrão `LP_Assar` da Ficha 5: durante o ciclo, cada
+ * sensor em alarme regista-se em `LS_Alarmes`; só no fim do ciclo a Fábrica os trata,
+ * por ordem de prioridade, para não alterar listas que estão a ser percorridas.
+ *
+ * Não é copiável: copiar a fábrica faria dois donos dos mesmos dispositivos.
  */
 class Fabrica
 {
     /** @brief Nome da empresa (DEFINICOES/NOME_EMPRESA). */
-    std::string NOME_EMPRESA;
+    string NOME_EMPRESA;
     /**
      * @brief Relógio simulado: dia, hora e o horário (DEFINICOES/HORA_INICIO e HORA_FECHO).
      *
@@ -56,19 +63,28 @@ class Fabrica
     /** @brief O utilizador escolheu "Sair do programa" no menu: o Run termina. */
     bool TERMINAR;
     /** @brief Motores da fábrica (dono). */
-    std::list<Motor *> LM;
+    list<Motor *> LM;
+    /** @brief Sensores da fábrica (dono). */
+    list<Sensor *> LS;
+    /**
+     * @brief Sensores em alarme à espera de serem tratados no fim do ciclo (não dono).
+     *
+     * O `LP_Assar` da Ficha 5: os sensores registam-se durante o ciclo e a lista é
+     * processada e esvaziada no fim. Os sensores continuam a pertencer à LS.
+     */
+    list<Sensor *> LS_Alarmes;
     /** @brief Configurações de cada tipo de motor (dono; libertadas depois dos motores). */
-    std::list<ConfigMotor *> LC;
+    list<ConfigMotor *> LC;
     /** @brief Catálogo de tipos: cria os dispositivos a partir das tags XML. */
     Catalogo CATALOGO;
 
     /** @brief Histórico dos avisos ao gestor, já com a marca do tempo (para o relatório e o HTML). */
-    std::list<std::string> LAvisos;
+    list<string> LAvisos;
 
     /** @brief Ficheiro de log onde cada aviso ao gestor é acrescentado. */
-    static const std::string FICHEIRO_LOG;
+    static const string FICHEIRO_LOG;
     /** @brief Ficheiro (nome fixo) que o Simulador.exe lê; é reescrito em cada ciclo. */
-    static const std::string FICHEIRO_SIMULADOR;
+    static const string FICHEIRO_SIMULADOR;
     /** @brief Espera entre ciclos no Run, em milissegundos. */
     static const int ESPERA_CICLO_MS = 1000;
 
@@ -80,7 +96,7 @@ class Fabrica
     /** @brief Repõe as definições com os valores por omissão. */
     void Repor_Definicoes();
 
-    /** @brief Liberta os motores e depois as configurações, e repõe as definições. */
+    /** @brief Liberta os sensores, os motores e depois as configurações, e repõe as definições. */
     void Limpar();
 
     /**
@@ -99,18 +115,62 @@ class Fabrica
     void Ler_Motores(const ElementoXML &motores);
 
     /**
+     * @brief Lê a secção SENSORES: cria cada sensor pelo Catálogo e adiciona-o com Adicionar_Sensor.
+     *
+     * Como o Ler_Motores: tipos desconhecidos são ignorados com um aviso, e um sensor
+     * rejeitado é libertado de imediato.
+     * @param sensores Elemento `<SENSORES>`.
+     */
+    void Ler_Sensores(const ElementoXML &sensores);
+
+    /**
+     * @brief Adiciona um sensor à fábrica (o equivalente do Add(Motor*) para sensores).
+     *
+     * Privado: o enunciado não pede um Add(Sensor*), e só o Load o usa. Rejeita um ID já
+     * usado (por um motor ou por um sensor) ou uma posição fora da fábrica. Se aceitar,
+     * liga o sensor à Fábrica e fica dona dele.
+     * @param s Sensor a adicionar.
+     * @return Verdadeiro se foi adicionado; se for falso, quem chamou deve libertá-lo.
+     */
+    bool Adicionar_Sensor(Sensor *s);
+
+    /**
      * @brief Configuração de um tipo de motor.
      *
      * Se o XML não a definiu, cria uma com os valores por omissão e avisa.
      * @param tipo Tag do tipo de motor.
      */
-    ConfigMotor *Obter_Config(const std::string &tipo);
+    ConfigMotor *Obter_Config(const string &tipo);
 
     /**
      * @brief Pesquisa um motor por ID (como o Pertence da Ficha 5).
      * @return O motor, ou nullptr se não existir.
      */
     Motor *Pertence_Motor(int id) const;
+
+    /**
+     * @brief Pesquisa um dispositivo (motor ou sensor) por ID.
+     *
+     * Os IDs são únicos em toda a fábrica: o Add e o Adicionar_Sensor usam-no para
+     * recusar repetidos entre motores e sensores.
+     * @return O dispositivo, ou nullptr se não existir.
+     */
+    Dispositivo *Pertence(int id) const;
+
+    /**
+     * @brief Trata os alarmes registados durante o ciclo (o RemoverParaAssar da Ficha 5).
+     *
+     * Ordena a lista por prioridade (a mais alta primeiro), chama `Reagir(this)` em cada
+     * sensor (é o sensor que sabe como reagir) e esvazia a lista.
+     */
+    void Processar_Alarmes();
+
+    /**
+     * @brief Função de comparação da ordenação dos alarmes: o de maior prioridade vem primeiro.
+     * @param a Primeiro sensor.
+     * @param b Segundo sensor.
+     */
+    static bool Mais_Prioritario(const Sensor *a, const Sensor *b);
 
     /** @brief Diz se uma posição está dentro da fábrica. */
     bool Dentro_Fabrica(const Posicao &p) const;
@@ -121,10 +181,10 @@ class Fabrica
      * Usado para os problemas de configuração encontrados no Load. Os avisos da simulação
      * vão para o gestor (Notificar_Gestor), que também os guarda no histórico e no log.
      */
-    void Avisar(const std::string &mensagem) const;
+    void Avisar(const string &mensagem) const;
 
     /** @brief Marca do tempo dos avisos e do resumo: o dia e a hora simulados (por exemplo, "Dia 1 08:10"). */
-    std::string Marca_Tempo() const;
+    string Marca_Tempo() const;
 
     /**
      * @brief Reage a um evento do relógio (o relógio não conhece motores).
@@ -154,7 +214,7 @@ class Fabrica
      * Load lê, por isso o ficheiro pode ser carregado de novo.
      * @param f Destino da escrita.
      */
-    void Escreve_XML(std::ostream &f) const;
+    void Escreve_XML(ostream &f) const;
 
     /**
      * @brief Grava o XML da fábrica num ficheiro, sem que um leitor o apanhe a meio da escrita.
@@ -165,10 +225,10 @@ class Fabrica
      * @param ficheiro Ficheiro definitivo.
      * @return Verdadeiro se o ficheiro ficou gravado.
      */
-    bool Gravar_XML(const std::string &ficheiro) const;
+    bool Gravar_XML(const string &ficheiro) const;
 
     /** @brief Descrição curta de um dispositivo para os avisos (por exemplo, "MCOMBUSTAO 100 (Roy)"). */
-    static std::string Identificar(const Dispositivo *d);
+    static string Identificar(const Dispositivo *d);
 
     // ------------------------------------------------------------ menu e permissões
 
@@ -230,7 +290,7 @@ public:
      * @param ficheiro Caminho do ficheiro XML.
      * @return Verdadeiro se o ficheiro foi carregado.
      */
-    bool Load(const std::string &ficheiro);
+    bool Load(const string &ficheiro);
 
     /**
      * @brief Adiciona um motor à fábrica (enunciado).
@@ -247,7 +307,7 @@ public:
      * @brief Lista o estado atual da fábrica, no ecrã ou num ficheiro (enunciado).
      * @param f Destino da escrita (por omissão, o ecrã).
      */
-    void Listar(std::ostream &f = std::cout);
+    void Listar(ostream &f = cout);
 
     // --- Exceção aceite (não está no enunciado) ---
 
@@ -269,8 +329,9 @@ public:
      *
      * Avança o relógio 10 minutos e reage ao evento (fecho: STOP a todos; abertura:
      * Novo_Dia e START aos não avariados). Com a fábrica aberta, chama o Ciclo de cada
-     * motor (cada um decide sobre si). Depois reescreve o XML do Simulador.exe e mostra o
-     * resumo do ciclo, com o dia e a hora.
+     * motor (cada um decide sobre si); os sensores leem sempre, também fora de horas.
+     * Depois trata os alarmes registados no ciclo, por ordem de prioridade, reescreve o
+     * XML do Simulador.exe e mostra o resumo do ciclo, com o dia e a hora.
      * @note Chamado pelo `Run` e pelos testes (que nunca usam o `Run`).
      */
     void Ciclo();
@@ -282,7 +343,7 @@ public:
      * @note Chamado pelo `Dispositivo` (reencaminhamento protegido `Avisar_Gestor`) e pelos
      * outros avisos desta classe.
      */
-    bool Notificar_Gestor(const std::string &mensagem);
+    bool Notificar_Gestor(const string &mensagem);
 
     /**
      * @brief Um motor entrou em AMARELO e avisa o gestor (como o `Preciso_de_Comer` da Ficha 5).
@@ -309,6 +370,18 @@ public:
      * @note Chamado pelo `Dispositivo::Ciclo`, quando sorteia uma avaria.
      */
     bool Aviso_Avaria(Dispositivo *d);
+
+    /**
+     * @brief Um sensor entrou em alarme e pede para ser tratado (como o `QueroSair` da Ficha 5).
+     *
+     * Só o põe na lista de alarmes pendentes: o alarme é tratado no fim do ciclo, por
+     * ordem de prioridade.
+     * @param s O sensor em alarme (não dono).
+     * @return Verdadeiro se ficou registado; o sensor guarda-o na flag "já avisei".
+     * @note Chamado pelo `Sensor::Funcionar`, através do reencaminhamento protegido
+     * `Dispositivo::Avisar_Alarme`.
+     */
+    bool Registar_Alarme(Sensor *s);
 };
 
 #endif // FABRICA_H

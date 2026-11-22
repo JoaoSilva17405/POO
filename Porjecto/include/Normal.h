@@ -5,6 +5,8 @@
 
 #include "User.h"
 
+using namespace std;
+
 /**
  * @brief Perfil Normal: adiciona, lista, corre a simulação e faz manutenção, mas não remove.
  */
@@ -16,13 +18,13 @@ public:
      * @param _id Identificador.
      * @param _nome Nome.
      */
-    Normal(int _id, const std::string &_nome);
+    Normal(int _id, const string &_nome);
 
     /** @brief Destrutor. */
     virtual ~Normal();
 
     /** @brief Perfil, para as listagens: "NORMAL". */
-    virtual std::string QuemEs() const { return "NORMAL"; }
+    virtual string QuemEs() const { return "NORMAL"; }
 
     /**
      * @brief Pode tudo menos REMOVER.

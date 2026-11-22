@@ -3,6 +3,8 @@
 
 #include "Motor.h"
 
+using namespace std;
+
 /**
  * @brief Motor de indução (tag XML `MINDUCAO`).
  *
@@ -24,7 +26,7 @@ public:
     virtual ~MInducao();
 
     /** @brief Tag XML deste tipo: o nome do tipo só existe aqui. */
-    virtual std::string QuemEs() const { return "MINDUCAO"; }
+    virtual string QuemEs() const { return "MINDUCAO"; }
 
     /** @brief Cópia nova deste motor (o chamador fica dono). */
     virtual Motor *Clone() const;

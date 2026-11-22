@@ -4,6 +4,8 @@
 #include "Dispositivo.h"
 #include "Enumerados.h"
 
+using namespace std;
+
 class ConfigMotor;
 
 /**
@@ -105,7 +107,7 @@ protected:
      * @brief Escreve o estado, a temperatura, a cor e o consumo por hora.
      * @param f Destino da escrita.
      */
-    virtual void Descricao_Especifica(std::ostream &f) const;
+    virtual void Descricao_Especifica(ostream &f) const;
 
     /**
      * @brief Escreve as tags que o Simulador.exe pede a um motor: VALOR_TEMP_ATUAL,
@@ -114,7 +116,7 @@ protected:
      * A cor é calculada aqui (Get_Cor), com os intervalos do tipo: o simulador não a calcula.
      * @param f Destino da escrita.
      */
-    virtual void EscreveCamposXML(std::ostream &f) const;
+    virtual void EscreveCamposXML(ostream &f) const;
 
 public:
     /** @brief Destrutor virtual. */

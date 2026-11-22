@@ -3,6 +3,8 @@
 
 #include <string>
 
+using namespace std;
+
 /** @brief O que aconteceu no horário da fábrica ao avançar o relógio. */
 enum class EVENTO_RELOGIO
 {
@@ -48,7 +50,7 @@ class Relogio
     static const int HORA_FECHO_OMISSAO = 16;
 
     /** @brief Hora atual formatada, por exemplo "08:10" (usada pelo Data_Hora). */
-    std::string Hora() const;
+    string Hora() const;
 
 public:
     /** @brief Minutos simulados de cada ciclo (10, como pede o enunciado). */
@@ -83,7 +85,7 @@ public:
     int Get_Hora_Fecho() const { return HORA_FECHO; }
 
     /** @brief Dia e hora atuais, por exemplo "Dia 1 08:10" (marca do tempo dos avisos e do resumo). */
-    std::string Data_Hora() const;
+    string Data_Hora() const;
 
     /** @brief Diz se uma hora é válida (0 a 23). Usado pela Fábrica ao ler o XML. */
     static bool Hora_Valida(int hora);

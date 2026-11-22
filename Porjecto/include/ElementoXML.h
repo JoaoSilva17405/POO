@@ -4,6 +4,8 @@
 #include <list>
 #include <string>
 
+using namespace std;
+
 // Declaração antecipada: quem inclui este cabeçalho não fica a depender da biblioteca.
 namespace tinyxml2
 {
@@ -25,7 +27,7 @@ class ElementoXML
     const tinyxml2::XMLElement *Ptr_Elemento;
 
     /** @brief Texto do filho com este nome, ou nullptr se o filho não existir ou estiver vazio. */
-    const char *Texto_Filho(const std::string &nome) const;
+    const char *Texto_Filho(const string &nome) const;
 
 public:
     /**
@@ -38,28 +40,28 @@ public:
     bool Valido() const;
 
     /** @brief Nome da tag (por exemplo, "MCOMBUSTAO"). */
-    std::string Nome() const;
+    string Nome() const;
 
     /**
      * @brief Texto de um campo.
      * @param nome Nome do campo.
      * @param omissao Devolvido se o campo não existir.
      */
-    std::string Texto(const std::string &nome, const std::string &omissao = "") const;
+    string Texto(const string &nome, const string &omissao = "") const;
 
     /**
      * @brief Inteiro de um campo (`85%` dá 85).
      * @param nome Nome do campo.
      * @param omissao Devolvido se o campo não existir.
      */
-    int Inteiro(const std::string &nome, int omissao) const;
+    int Inteiro(const string &nome, int omissao) const;
 
     /**
      * @brief Real de um campo, tal como está escrito (`0.01` dá 0.01).
      * @param nome Nome do campo.
      * @param omissao Devolvido se o campo não existir.
      */
-    double Real(const std::string &nome, double omissao) const;
+    double Real(const string &nome, double omissao) const;
 
     /**
      * @brief Lê um par "a,b" (por exemplo, `10,20` ou `0, 80`).
@@ -68,13 +70,13 @@ public:
      * @param b Recebe o segundo valor.
      * @return Verdadeiro se leu os dois valores.
      */
-    bool Par(const std::string &nome, double &a, double &b) const;
+    bool Par(const string &nome, double &a, double &b) const;
 
     /** @brief Filho com este nome (inválido se não existir). */
-    ElementoXML Filho(const std::string &nome) const;
+    ElementoXML Filho(const string &nome) const;
 
     /** @brief Todos os filhos, pela ordem do ficheiro. */
-    std::list<ElementoXML> Filhos() const;
+    list<ElementoXML> Filhos() const;
 };
 
 #endif // ELEMENTOXML_H

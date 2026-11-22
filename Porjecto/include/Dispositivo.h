@@ -6,9 +6,12 @@
 
 #include "Posicao.h"
 
+using namespace std;
+
 class Fabrica;
 class ElementoXML;
 class Motor;
+class Sensor;
 
 /**
  * @brief Base abstrata de motores e sensores (o "Peixe" da Ficha 5).
@@ -30,7 +33,7 @@ class Dispositivo
     /** @brief Identificador único do dispositivo na fábrica. */
     int ID;
     /** @brief Marca do dispositivo. */
-    std::string MARCA;
+    string MARCA;
     /** @brief Posição (X, Y) na fábrica. */
     Posicao POSICAO;
     /** @brief Probabilidade de avaria por ciclo, em % (lida tal como está no XML). */
@@ -84,7 +87,7 @@ protected:
      * Por omissão não escreve nada.
      * @param f Destino da escrita.
      */
-    virtual void Descricao_Especifica(std::ostream &f) const;
+    virtual void Descricao_Especifica(ostream &f) const;
 
     /**
      * @brief Gancho do EscreveXML: escreve as tags próprias da subclasse, dentro da tag do dispositivo.
@@ -93,7 +96,7 @@ protected:
      * O texto livre tem de passar pelo Uteis::Escapar_XML.
      * @param f Destino da escrita.
      */
-    virtual void EscreveCamposXML(std::ostream &f) const;
+    virtual void EscreveCamposXML(ostream &f) const;
 
     /**
      * @brief Gancho do Ciclo: o que o dispositivo faz num ciclo em que não está avariado.
@@ -124,7 +127,7 @@ protected:
      * @param mensagem Texto do aviso.
      * @return Falso se o dispositivo não estiver numa fábrica.
      */
-    bool Avisar_Gestor(const std::string &mensagem);
+    bool Avisar_Gestor(const string &mensagem);
 
     /**
      * @brief Avisa a Fábrica de que um motor entrou em AMARELO (Aviso_Aquecimento).
@@ -142,6 +145,16 @@ protected:
      * @return Verdadeiro se a Fábrica recebeu o aviso; falso fora de uma fábrica.
      */
     bool Avisar_Sobreaquecimento(Motor *m);
+
+    /**
+     * @brief Regista um sensor em alarme na lista de alarmes pendentes da Fábrica (Registar_Alarme).
+     *
+     * Como o `Ptr_Aquario->QueroSair(this)` da Ficha 5: a Fábrica só trata o alarme no
+     * fim do ciclo, para não mexer em listas que está a percorrer.
+     * @param s O sensor em alarme (o próprio, `this`).
+     * @return Verdadeiro se a Fábrica o registou; falso fora de uma fábrica.
+     */
+    bool Avisar_Alarme(Sensor *s);
 
 public:
     /** @brief Destrutor virtual: apagar um Motor através de um Dispositivo* chama o destrutor certo. */
@@ -182,7 +195,7 @@ public:
      * Escreve a parte comum e acrescenta Descricao_Especifica. Chamado pela Fábrica no Listar.
      * @param f Destino da escrita.
      */
-    void Escreve(std::ostream &f) const;
+    void Escreve(ostream &f) const;
 
     /**
      * @brief Escreve o dispositivo em XML (Template Method), no formato do Simulador.exe.
@@ -193,16 +206,16 @@ public:
      * Chamado pela Fábrica ao gravar o XML do simulador.
      * @param f Destino da escrita (ficheiro ou, nos testes, um ostringstream).
      */
-    void EscreveXML(std::ostream &f) const;
+    void EscreveXML(ostream &f) const;
 
     /** @brief Tipo do dispositivo, que é também a sua tag XML (por exemplo, "MCOMBUSTAO"). */
-    virtual std::string QuemEs() const = 0;
+    virtual string QuemEs() const = 0;
 
     /** @brief ID do dispositivo (usado pela Fábrica na pesquisa por ID). */
     int GetID() const { return ID; }
 
     /** @brief Marca do dispositivo (usada pela Fábrica nas listagens e rankings). */
-    const std::string &GetMarca() const { return MARCA; }
+    const string &GetMarca() const { return MARCA; }
 
     /** @brief Posição do dispositivo (usada pela Fábrica para verificar se está dentro dela). */
     const Posicao &GetPosicao() const { return POSICAO; }
