@@ -21,6 +21,18 @@ public:
     /** @brief Cria um motor de combustão vazio (os dados vêm do XML ou do menu). */
     MCombustao();
 
+    /**
+     * @brief Cria um motor de combustão com os seus dados (como o construtor com dados do Tubarao).
+     *
+     * Passa tudo ao Motor na lista de inicialização. Permite criar motores no código
+     * (testes ou demonstração) sem passar pelo XML.
+     * @param _id Identificador único na fábrica.
+     * @param _marca Marca.
+     * @param _posicao Posição (X, Y) na fábrica.
+     * @param _consumo_hora Consumo por hora de trabalho.
+     */
+    MCombustao(int _id, const string &_marca, const Posicao &_posicao, double _consumo_hora);
+
     /** @brief Destrutor. */
     virtual ~MCombustao();
 

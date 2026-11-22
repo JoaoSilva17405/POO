@@ -12,12 +12,12 @@ const ConfigMotor Motor::CONFIG_OMISSAO("");
 
 const double Motor::TEMP_AMBIENTE = 20;
 
-Motor::Motor()
-    : Dispositivo()
+Motor::Motor(int _id, const string &_marca, const Posicao &_posicao, double _consumo_hora)
+    : Dispositivo(_id, _marca, _posicao)
 {
     ESTADO = ESTADO_MOTOR::STOP;
     TEMPERATURA = TEMP_AMBIENTE;
-    CONSUMO_HORA = 0;
+    CONSUMO_HORA = _consumo_hora;
     MINUTOS_TRABALHO = 0;
     CONSUMO_DIA = 0;
     Ja_Avisei_Amarelo = false;

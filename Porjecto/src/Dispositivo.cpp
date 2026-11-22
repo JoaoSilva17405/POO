@@ -9,11 +9,11 @@ using namespace std;
 
 int Dispositivo::N_VIVOS = 0;
 
-Dispositivo::Dispositivo()
+Dispositivo::Dispositivo(int _id, const string &_marca, const Posicao &_posicao)
 {
-    ID = 0;
-    MARCA = "";
-    POSICAO = Posicao(0, 0);
+    ID = _id;
+    MARCA = _marca;
+    POSICAO = _posicao;
     PROB_AVARIA = 0;
     AVARIAS = 0;
     Avariado = false;

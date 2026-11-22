@@ -61,8 +61,16 @@ class Dispositivo
     void Avisar_Avaria();
 
 protected:
-    /** @brief Cria um dispositivo vazio; os dados vêm depois do XML (LerXML). */
-    Dispositivo();
+    /**
+     * @brief Cria um dispositivo com os dados comuns (como o construtor do Peixe da Ficha 5).
+     *
+     * Sem argumentos cria um dispositivo vazio, cujos dados vêm depois do XML (LerXML).
+     * As subclasses chamam-no na lista de inicialização.
+     * @param _id Identificador único na fábrica.
+     * @param _marca Marca.
+     * @param _posicao Posição (X, Y) na fábrica.
+     */
+    Dispositivo(int _id = 0, const string &_marca = "", const Posicao &_posicao = Posicao());
 
     /**
      * @brief Cópia usada pelo Clone() das subclasses (protótipos do Catálogo).

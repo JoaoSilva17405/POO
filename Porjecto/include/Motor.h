@@ -64,8 +64,19 @@ class Motor : public Dispositivo
     const ConfigMotor &Config() const;
 
 protected:
-    /** @brief Cria um motor parado, à temperatura ambiente e sem configuração. */
-    Motor();
+    /**
+     * @brief Cria um motor parado, à temperatura ambiente e sem configuração.
+     *
+     * Os dados comuns sobem para o Dispositivo na lista de inicialização, como no
+     * `Tubarao : Peixe(_id, _especie, PESO)` da Ficha 5. Sem argumentos cria um motor vazio,
+     * cujos dados vêm depois do XML (é o que o Catálogo usa nos protótipos).
+     * @param _id Identificador único na fábrica.
+     * @param _marca Marca.
+     * @param _posicao Posição (X, Y) na fábrica.
+     * @param _consumo_hora Consumo por hora de trabalho.
+     */
+    Motor(int _id = 0, const string &_marca = "", const Posicao &_posicao = Posicao(),
+          double _consumo_hora = 0);
 
     /**
      * @brief Cópia usada pelo Clone() das subclasses.
