@@ -17,11 +17,13 @@ class Sensor;
  * @brief Base abstrata de motores e sensores (o "Peixe" da Ficha 5).
  *
  * Usa o padrão **Template Method**: os métodos públicos não virtuais (`Ciclo`, `LerXML`,
- * `Escreve`, `EscreveXML`) tratam o que é comum a todos os dispositivos e chamam ganchos
- * virtuais protegidos (`Funcionar`, `Pode_Avariar`, `LerCamposXML`, `Descricao_Especifica`,
- * `EscreveCamposXML`) que
- * cada subclasse redefine só para o que a distingue. Assim, a lógica comum (por exemplo,
- * a avaria) fica escrita uma única vez.
+ * `EscreveXML`) tratam o que é comum a todos os dispositivos e chamam ganchos virtuais
+ * protegidos (`Funcionar`, `Pode_Avariar`, `Enquanto_Avariado`, `LerCamposXML`,
+ * `EscreveCamposXML`) que cada subclasse redefine só para o que a distingue. Assim, a
+ * lógica comum (por exemplo, a avaria) fica escrita uma única vez.
+ *
+ * O `Escreve` segue a forma da Ficha 5: é virtual e cada subclasse redefine-o, chamando
+ * primeiro o da classe mãe (como o `Tubarao::Escreve` chama o `Peixe::Escreve`).
  *
  * O dispositivo conhece a Fábrica onde está (`Ptr_Fabrica`, não dono), atribuída no `Add`
  * da Fábrica, como o `Atribuir_Aquario` da Ficha 5. As subclasses nunca usam esse
@@ -62,6 +64,14 @@ class Dispositivo
 
 protected:
     /**
+     * @brief Diz se está avariado.
+     *
+     * Protegido: só as subclasses o usam (o Motor no estado e no START, o Sensor na
+     * descrição). Quem está fora vê a avaria pelo Escreve ou pelo Get_Estado do motor.
+     */
+    bool Esta_Avariado() const { return Avariado; }
+
+    /**
      * @brief Cria um dispositivo com os dados comuns (como o construtor do Peixe da Ficha 5).
      *
      * Sem argumentos cria um dispositivo vazio, cujos dados vêm depois do XML (LerXML).
@@ -69,8 +79,10 @@ protected:
      * @param _id Identificador único na fábrica.
      * @param _marca Marca.
      * @param _posicao Posição (X, Y) na fábrica.
+     * @param _prob_avaria Probabilidade de avaria por ciclo, em % (o motor usa a do seu tipo).
      */
-    Dispositivo(int _id = 0, const string &_marca = "", const Posicao &_posicao = Posicao());
+    Dispositivo(int _id = 0, const string &_marca = "", const Posicao &_posicao = Posicao(),
+                double _prob_avaria = 0);
 
     /**
      * @brief Cópia usada pelo Clone() das subclasses (protótipos do Catálogo).
@@ -90,14 +102,6 @@ protected:
     virtual void LerCamposXML(const ElementoXML &elemento);
 
     /**
-     * @brief Gancho do Escreve: escreve a parte própria da subclasse, na mesma linha.
-     *
-     * Por omissão não escreve nada.
-     * @param f Destino da escrita.
-     */
-    virtual void Descricao_Especifica(ostream &f) const;
-
-    /**
      * @brief Gancho do EscreveXML: escreve as tags próprias da subclasse, dentro da tag do dispositivo.
      *
      * Por omissão não escreve nada. A versão de uma subclasse deve chamar a da classe mãe.
@@ -112,6 +116,14 @@ protected:
      * Gancho puro: cada família (motor, sensor) tem a sua máquina de estados.
      */
     virtual void Funcionar() = 0;
+
+    /**
+     * @brief Gancho do Ciclo: o que o dispositivo faz num ciclo em que está avariado.
+     *
+     * Avariado não trabalha, mas pode haver efeitos que continuam (o motor arrefece).
+     * Por omissão não faz nada (o sensor avariado simplesmente não lê).
+     */
+    virtual void Enquanto_Avariado();
 
     /**
      * @brief Gancho do Ciclo: diz se neste ciclo o dispositivo pode avariar.
@@ -198,12 +210,15 @@ public:
     void LerXML(const ElementoXML &elemento);
 
     /**
-     * @brief Escreve uma linha com o dispositivo (Template Method), no ecrã ou num ficheiro.
+     * @brief Escreve o dispositivo, no ecrã ou num ficheiro (como o `Peixe::Escreve` da Ficha 5).
      *
-     * Escreve a parte comum e acrescenta Descricao_Especifica. Chamado pela Fábrica no Listar.
+     * Escreve a parte comum: tipo, ID, marca, posição e número de avarias. Cada subclasse
+     * redefine-o: chama o da classe mãe e acrescenta o que é seu, na mesma linha. Não muda
+     * de linha, para as subclasses poderem continuar a linha; quem chama (o Listar da
+     * Fábrica) é que muda.
      * @param f Destino da escrita.
      */
-    void Escreve(ostream &f) const;
+    virtual void Escreve(ostream &f) const;
 
     /**
      * @brief Escreve o dispositivo em XML (Template Method), no formato do Simulador.exe.
@@ -231,8 +246,6 @@ public:
     /** @brief Número de avarias já tidas (usado pela Fábrica no ranking das marcas). */
     int Get_Avarias() const { return AVARIAS; }
 
-    /** @brief Diz se está avariado (usado pelo Motor no estado e pela Fábrica na abertura). */
-    bool Esta_Avariado() const { return Avariado; }
 
     /** @brief Número de dispositivos vivos; tem de voltar a 0 quando tudo é libertado (testes de memória). */
     static int Contador_Vivos() { return N_VIVOS; }

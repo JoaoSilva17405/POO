@@ -1,7 +1,9 @@
 #include "SLuz.h"
 
-SLuz::SLuz()
-    : SensorAnalogico(45, 100, 50)
+using namespace std;
+
+SLuz::SLuz(int _id, const string &_marca, const Posicao &_posicao, double _prob_avaria)
+    : SensorAnalogico(_id, _marca, _posicao, _prob_avaria, 45, 100, 50)
 {
 }
 

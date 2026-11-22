@@ -7,8 +7,8 @@
 
 using namespace std;
 
-Sensor::Sensor(int _valor_aviso)
-    : Dispositivo()
+Sensor::Sensor(int _id, const string &_marca, const Posicao &_posicao, double _prob_avaria, int _valor_aviso)
+    : Dispositivo(_id, _marca, _posicao, _prob_avaria)
 {
     VALOR = 0;
     VALOR_AVISO = _valor_aviso;
@@ -63,8 +63,9 @@ void Sensor::LerCamposXML(const ElementoXML &elemento)
     VALOR = elemento.Inteiro("VALOR_ATUAL", VALOR);
 }
 
-void Sensor::Descricao_Especifica(ostream &f) const
+void Sensor::Escreve(ostream &f) const
 {
+    Dispositivo::Escreve(f); // primeiro a parte comum, como o Tubarao chama o Peixe
     f << " | valor: " << VALOR << " (aviso: " << VALOR_AVISO << ")";
     if (Esta_Avariado())
         f << " | AVARIADO";

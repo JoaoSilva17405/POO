@@ -1,7 +1,9 @@
 #include "SHumidade.h"
 
-SHumidade::SHumidade()
-    : SensorAnalogico(30, 55, 50)
+using namespace std;
+
+SHumidade::SHumidade(int _id, const string &_marca, const Posicao &_posicao, double _prob_avaria)
+    : SensorAnalogico(_id, _marca, _posicao, _prob_avaria, 30, 55, 50)
 {
 }
 

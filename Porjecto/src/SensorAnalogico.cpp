@@ -6,8 +6,9 @@
 
 using namespace std;
 
-SensorAnalogico::SensorAnalogico(int _min, int _max, int _valor_aviso)
-    : Sensor(_valor_aviso)
+SensorAnalogico::SensorAnalogico(int _id, const string &_marca, const Posicao &_posicao, double _prob_avaria,
+                                 int _min, int _max, int _valor_aviso)
+    : Sensor(_id, _marca, _posicao, _prob_avaria, _valor_aviso)
 {
     MIN = _min;
     MAX = _max;
@@ -36,9 +37,9 @@ void SensorAnalogico::LerCamposXML(const ElementoXML &elemento)
     }
 }
 
-void SensorAnalogico::Descricao_Especifica(ostream &f) const
+void SensorAnalogico::Escreve(ostream &f) const
 {
-    Sensor::Descricao_Especifica(f);
+    Sensor::Escreve(f);
     f << " | gama " << MIN << "-" << MAX;
 }
 

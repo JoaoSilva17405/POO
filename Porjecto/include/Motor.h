@@ -63,6 +63,15 @@ class Motor : public Dispositivo
     /** @brief Configuração do tipo, ou a de omissão se ainda não tem nenhuma (nunca nula). */
     const ConfigMotor &Config() const;
 
+    /**
+     * @brief Um ciclo sem trabalhar: desce `Arrefecimento()` graus, sem passar da
+     * temperatura ambiente.
+     *
+     * Usado sempre que o motor não trabalha: parado (STOP), avariado ou com a fábrica
+     * fechada. Se voltou ao VERDE, a próxima subida a AMARELO volta a ser avisada.
+     */
+    void Arrefecer();
+
 protected:
     /**
      * @brief Cria um motor parado, à temperatura ambiente e sem configuração.
@@ -91,8 +100,11 @@ protected:
      */
     virtual double Aquecimento() const = 0;
 
-    /** @brief Graus que o motor arrefece em cada ciclo parado (por omissão 5). */
+    /** @brief Graus que o motor arrefece em cada ciclo sem trabalhar (por omissão 5). */
     virtual double Arrefecimento() const;
+
+    /** @brief Avariado não trabalha, mas arrefece (gancho do Dispositivo::Ciclo). */
+    virtual void Enquanto_Avariado();
 
     /**
      * @brief Máquina de estados do motor (gancho do Dispositivo::Ciclo).
@@ -115,12 +127,6 @@ protected:
     virtual void LerCamposXML(const ElementoXML &elemento);
 
     /**
-     * @brief Escreve o estado, a temperatura, a cor e o consumo por hora.
-     * @param f Destino da escrita.
-     */
-    virtual void Descricao_Especifica(ostream &f) const;
-
-    /**
      * @brief Escreve as tags que o Simulador.exe pede a um motor: VALOR_TEMP_ATUAL,
      * ESTADO_ATUAL e ESTADO_COR, mais o CONSUMO_HORA.
      *
@@ -132,6 +138,15 @@ protected:
 public:
     /** @brief Destrutor virtual. */
     virtual ~Motor();
+
+    /**
+     * @brief Escreve o motor: a parte do Dispositivo e depois o estado, a temperatura, a cor,
+     * o consumo por hora, os minutos trabalhados e o consumo do dia.
+     *
+     * Como o `Tubarao::Escreve`: chama o da classe mãe e acrescenta o seu.
+     * @param f Destino da escrita.
+     */
+    virtual void Escreve(ostream &f) const;
 
     /**
      * @brief Cria uma cópia nova deste motor, do mesmo tipo concreto (padrão Protótipo).
@@ -163,6 +178,14 @@ public:
      * não trazia, faz START (que ele próprio ignora se estiver avariado).
      */
     void Arranque_Inicial();
+
+    /**
+     * @brief Um ciclo com a fábrica fechada: o motor não trabalha, só arrefece.
+     *
+     * Chamado pela Fábrica em vez do Ciclo, fora do horário. Mesmo que o motor tenha
+     * recebido um START, fora de horas não corre, não conta tempo nem consumo e não avaria.
+     */
+    void Ciclo_Fabrica_Fechada();
 
     // --- Operações do enunciado (virtuais: cada tipo pode redefinir) ---
 

@@ -70,8 +70,9 @@ void Motor::LerCamposXML(const ElementoXML &elemento)
     // ESTADO_COR é ignorado de propósito: a cor é calculada pelo próprio motor.
 }
 
-void Motor::Descricao_Especifica(ostream &f) const
+void Motor::Escreve(ostream &f) const
 {
+    Dispositivo::Escreve(f); // primeiro a parte comum, como o Tubarao chama o Peixe
     f << " | " << Conversoes::Texto(Get_Estado()) << " | " << TEMPERATURA << " graus ("
       << Conversoes::Texto(Get_Cor()) << ") | " << CONSUMO_HORA << "/h | " << MINUTOS_TRABALHO
       << " min | consumo do dia: " << CONSUMO_DIA;
@@ -93,15 +94,7 @@ void Motor::Funcionar()
 {
     // A máquina de estados é do motor: a Fábrica só lhe pede um ciclo.
     if (ESTADO == ESTADO_MOTOR::STOP)
-    {
-        TEMPERATURA -= Arrefecimento();
-        if (TEMPERATURA < TEMP_AMBIENTE)
-            TEMPERATURA = TEMP_AMBIENTE;
-        // Parado não se chama o ESTOU_QUENTE (repetiria o aviso de VERMELHO enquanto
-        // arrefece), mas se já voltou ao VERDE a próxima subida tem de ser avisada.
-        if (Get_Cor() == COR_TEMP::VERDE)
-            Ja_Avisei_Amarelo = false;
-    }
+        Arrefecer();
     else if (ESTADO == ESTADO_MOTOR::START)
         ESTADO = ESTADO_MOTOR::RUN; // o arranque dura um ciclo
     else if (ESTADO == ESTADO_MOTOR::RUN)
@@ -109,6 +102,29 @@ void Motor::Funcionar()
         RUN();
         ESTOU_QUENTE(); // depois de trabalhar, o motor avalia-se e decide
     }
+}
+
+void Motor::Arrefecer()
+{
+    TEMPERATURA -= Arrefecimento();
+    if (TEMPERATURA < TEMP_AMBIENTE)
+        TEMPERATURA = TEMP_AMBIENTE;
+    // A arrefecer não se chama o ESTOU_QUENTE (repetiria o aviso de VERMELHO enquanto
+    // desce), mas se já voltou ao VERDE a próxima subida tem de ser avisada.
+    if (Get_Cor() == COR_TEMP::VERDE)
+        Ja_Avisei_Amarelo = false;
+}
+
+void Motor::Enquanto_Avariado()
+{
+    // Avariado está parado: não trabalha, mas a temperatura continua a descer.
+    Arrefecer();
+}
+
+void Motor::Ciclo_Fabrica_Fechada()
+{
+    // Fora de horas o motor não trabalha, seja qual for o estado: só arrefece.
+    Arrefecer();
 }
 
 bool Motor::Pode_Avariar() const

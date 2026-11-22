@@ -9,12 +9,12 @@ using namespace std;
 
 int Dispositivo::N_VIVOS = 0;
 
-Dispositivo::Dispositivo(int _id, const string &_marca, const Posicao &_posicao)
+Dispositivo::Dispositivo(int _id, const string &_marca, const Posicao &_posicao, double _prob_avaria)
 {
     ID = _id;
     MARCA = _marca;
     POSICAO = _posicao;
-    PROB_AVARIA = 0;
+    PROB_AVARIA = _prob_avaria;
     AVARIAS = 0;
     Avariado = false;
     Ptr_Fabrica = nullptr;
@@ -57,10 +57,9 @@ void Dispositivo::LerXML(const ElementoXML &elemento)
 
 void Dispositivo::Escreve(ostream &f) const
 {
+    // Só a parte comum; as subclasses acrescentam a sua a seguir, na mesma linha.
     f << QuemEs() << " " << ID << " | " << MARCA << " | (" << POSICAO.GetX() << "," << POSICAO.GetY()
-      << ")";
-    Descricao_Especifica(f);
-    f << " | avarias: " << AVARIAS << endl;
+      << ") | avarias: " << AVARIAS;
 }
 
 void Dispositivo::EscreveXML(ostream &f) const
@@ -79,9 +78,13 @@ void Dispositivo::EscreveXML(ostream &f) const
 
 void Dispositivo::Ciclo()
 {
-    // Avariado não faz nada: só a manutenção o põe de novo a funcionar.
+    // Avariado não trabalha: só a manutenção o põe de novo a funcionar. Mas o tempo
+    // passa, por isso cada família decide o que lhe acontece entretanto (gancho).
     if (Avariado)
+    {
+        Enquanto_Avariado();
         return;
+    }
     if (Pode_Avariar() && Uteis::Acontece(Probabilidade_Avaria()))
     {
         Avariado = true;
@@ -145,9 +148,9 @@ void Dispositivo::LerCamposXML(const ElementoXML &)
     // Por omissão não há campos próprios.
 }
 
-void Dispositivo::Descricao_Especifica(ostream &) const
+void Dispositivo::Enquanto_Avariado()
 {
-    // Por omissão não há nada de específico a escrever.
+    // Por omissão, avariado não faz nada.
 }
 
 void Dispositivo::EscreveCamposXML(ostream &) const

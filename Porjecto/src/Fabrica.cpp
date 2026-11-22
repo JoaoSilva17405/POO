@@ -280,7 +280,8 @@ void Fabrica::Listar(ostream &f)
     for (list<Motor *>::iterator it = LM.begin(); it != LM.end(); ++it)
     {
         f << "  ";
-        (*it)->Escreve(f);
+        (*it)->Escreve(f); // cada motor escreve-se a si próprio (Escreve virtual, como na Ficha 5)
+        f << endl;
     }
 
     f << "Sensores (" << LS.size() << "):" << endl;
@@ -291,6 +292,7 @@ void Fabrica::Listar(ostream &f)
     {
         f << "  ";
         (*it)->Escreve(f);
+        f << endl;
     }
 
     f << "Avisos ao gestor (" << LAvisos.size() << "):" << endl;
@@ -339,10 +341,13 @@ void Fabrica::Ciclo()
 
     // 2. A Fábrica só pede a cada motor que viva um ciclo: é ele que decide se aquece,
     //    avaria ou pára, e avisa pelos métodos de colaboração (como o Peixe::Run).
-    //    Fora de horas os motores não trabalham.
+    //    Fora de horas os motores não trabalham, mas o tempo passa e arrefecem.
     if (RELOGIO.Aberto())
         for (list<Motor *>::iterator it = LM.begin(); it != LM.end(); ++it)
             (*it)->Ciclo();
+    else
+        for (list<Motor *>::iterator it = LM.begin(); it != LM.end(); ++it)
+            (*it)->Ciclo_Fabrica_Fechada();
 
     // 3. Os sensores leem sempre, também com a fábrica fechada (o fumo ou um míssil não
     //    esperam pela abertura). Quem entra em alarme só se regista em LS_Alarmes.

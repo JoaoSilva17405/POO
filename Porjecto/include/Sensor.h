@@ -38,10 +38,18 @@ class Sensor : public Dispositivo
 
 protected:
     /**
-     * @brief Cria um sensor vazio; os dados vêm depois do XML (LerXML).
-     * @param _valor_aviso Valor de aviso por omissão do tipo (usado se o XML não o tiver).
+     * @brief Cria um sensor com os dados comuns (SENSOR (ID, MARCA, VALOR,
+     * PROBABILIDADE_AVARIA) do enunciado, mais a posição).
+     *
+     * Passa-os ao Dispositivo na lista de inicialização, como o `Tubarao : Peixe(...)` da
+     * Ficha 5. A leitura (VALOR) começa a 0: é o próprio sensor que a gera em cada ciclo.
+     * @param _id Identificador único na fábrica.
+     * @param _marca Marca.
+     * @param _posicao Posição (X, Y) na fábrica.
+     * @param _prob_avaria Probabilidade de avaria por ciclo, em %.
+     * @param _valor_aviso Valor de aviso por omissão do tipo (o XML pode mudá-lo).
      */
-    Sensor(int _valor_aviso);
+    Sensor(int _id, const string &_marca, const Posicao &_posicao, double _prob_avaria, int _valor_aviso);
 
     /**
      * @brief Gancho do ciclo: gera uma leitura nova (cada família tem a sua regra).
@@ -67,11 +75,15 @@ protected:
     /** @brief Valor de aviso (para as subclasses que redefinem EmAlarme). */
     int Get_Valor_Aviso() const { return VALOR_AVISO; }
 
+    /**
+     * @brief Última leitura (para as subclasses que redefinem EmAlarme, como o SLuz).
+     *
+     * Protegida: quem está fora vê a leitura pelo Escreve (listagem) ou pelo EscreveXML.
+     */
+    int Get_Valor() const { return VALOR; }
+
     /** @brief Lê VALOR_AVISO e VALOR_ATUAL (este só existe num ficheiro gravado). */
     virtual void LerCamposXML(const ElementoXML &elemento);
-
-    /** @brief Escreve a leitura, o valor de aviso e se está em alarme ou avariado. */
-    virtual void Descricao_Especifica(ostream &f) const;
 
     /** @brief Escreve VALOR_AVISO, PROB_AVARIA e VALOR_ATUAL (a tag que o Simulador.exe mostra). */
     virtual void EscreveCamposXML(ostream &f) const;
@@ -79,6 +91,15 @@ protected:
 public:
     /** @brief Destrutor virtual: a Fábrica liberta os sensores pela classe base. */
     virtual ~Sensor();
+
+    /**
+     * @brief Escreve o sensor: a parte do Dispositivo, a leitura, o valor de aviso e se está
+     * normal, em alarme ou avariado.
+     *
+     * Como o `Tubarao::Escreve`: chama o da classe mãe e acrescenta o seu.
+     * @param f Destino da escrita.
+     */
+    virtual void Escreve(ostream &f) const;
 
     /** @brief Cópia nova deste sensor, do mesmo tipo concreto (usada pelo Catálogo; o chamador fica dono). */
     virtual Sensor *Clone() const = 0;
@@ -99,8 +120,6 @@ public:
      */
     virtual void Reagir(Fabrica *F);
 
-    /** @brief Última leitura (usada pela Fábrica e nos testes). */
-    int Get_Valor() const { return VALOR; }
 
     /** @brief Diz se a última leitura é de alarme (usado pela Fábrica nas listagens e nos testes). */
     bool Em_Alarme() const { return EmAlarme(); }

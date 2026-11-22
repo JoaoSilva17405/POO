@@ -8,8 +8,8 @@ using namespace std;
 
 const double SensorBinario::PROB_1_OMISSAO = 1;
 
-SensorBinario::SensorBinario()
-    : Sensor(1)
+SensorBinario::SensorBinario(int _id, const string &_marca, const Posicao &_posicao, double _prob_avaria)
+    : Sensor(_id, _marca, _posicao, _prob_avaria, 1)
 {
     PROB_1 = PROB_1_OMISSAO;
 }
@@ -29,9 +29,9 @@ void SensorBinario::LerCamposXML(const ElementoXML &elemento)
     PROB_1 = elemento.Real("PROB_1", PROB_1);
 }
 
-void SensorBinario::Descricao_Especifica(ostream &f) const
+void SensorBinario::Escreve(ostream &f) const
 {
-    Sensor::Descricao_Especifica(f);
+    Sensor::Escreve(f);
     f << " | prob. de 1: " << PROB_1 << "%";
 }
 
